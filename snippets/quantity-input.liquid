@@ -1,0 +1,15 @@
+{%- comment -%} Usage: {% render 'quantity-input', name: 'quantity', value: 1, min: 1, id: 'Qty-x', label: 'Quantity' %} {%- endcomment -%}
+<div class="qty" data-qty>
+  <button type="button" class="qty__btn" data-qty-step="-1" aria-label="{{ 'products.decrease' | t }}">{% render 'icon', name: 'minus' %}</button>
+  <input
+    class="qty__input mono"
+    type="number"
+    inputmode="numeric"
+    name="{{ name }}"
+    id="{{ id }}"
+    value="{{ value | default: 1 }}"
+    min="{{ min | default: 1 }}"
+    aria-label="{{ label | default: 'Quantity' }}"
+  >
+  <button type="button" class="qty__btn" data-qty-step="1" aria-label="{{ 'products.increase' | t }}">{% render 'icon', name: 'plus' %}</button>
+</div>

@@ -1,0 +1,58 @@
+{%- liquid
+  assign s = section.settings
+-%}
+<section class="manifesto page-width">
+  <div class="manifesto__poster">
+    <div class="manifesto__top">
+      <div class="manifesto__row mono">
+        <p class="manifesto__label">{{ s.top_left | newline_to_br }}</p>
+        <p class="manifesto__label manifesto__label--right">{{ s.top_right | newline_to_br }}</p>
+      </div>
+      <div class="manifesto__row">
+        <p class="manifesto__num mono">{{ s.number }}</p>
+        <p class="manifesto__num mono" aria-hidden="true">{{ s.number }}</p>
+      </div>
+      <div class="manifesto__cols mono">
+        {%- if s.text_1 != blank -%}<div class="manifesto__text">{{ s.text_1 }}</div>{%- endif -%}
+        {%- if s.text_2 != blank -%}<div class="manifesto__text manifesto__text--right">{{ s.text_2 }}</div>{%- endif -%}
+      </div>
+      <div class="manifesto__checks" aria-hidden="true"><span></span><span></span></div>
+    </div>
+    <div class="manifesto__bottom">
+      <h2 class="visually-hidden">{{ s.word }}</h2>
+      <svg class="manifesto__word" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <text x="0" y="292" textLength="1000" lengthAdjust="spacingAndGlyphs">{{ s.word | upcase | escape }}</text>
+      </svg>
+    </div>
+    {%- if s.show_star -%}
+      {% render 'chrome-star', cls: 'manifesto__star' %}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Chrome poster",
+  "class": "section-manifesto",
+  "settings": [
+    { "type": "textarea", "id": "top_left", "label": "Top left label", "default": "Y2KROME\nDipped in chrome" },
+    { "type": "textarea", "id": "top_right", "label": "Top right label", "default": "Vol. 01\nThe chrome edit" },
+    { "type": "text", "id": "number", "label": "Big number", "default": "#01" },
+    {
+      "type": "richtext",
+      "id": "text_1",
+      "label": "Small text (left)",
+      "default": "<p>Everything we stock shares one finish: liquid chrome. If it doesn't shine, it doesn't ship.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "text_2",
+      "label": "Small text (right)",
+      "default": "<p>Y2K silhouettes, mirror surfaces and a little purple glow. Dipped, polished, delivered.</p>"
+    },
+    { "type": "text", "id": "word", "label": "Giant word", "default": "Chrome" },
+    { "type": "checkbox", "id": "show_star", "label": "Show chrome star", "default": true }
+  ],
+  "presets": [{ "name": "Chrome poster" }]
+}
+{% endschema %}

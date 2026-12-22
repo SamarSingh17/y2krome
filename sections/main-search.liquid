@@ -1,0 +1,60 @@
+<section class="listing page-width">
+  <header class="listing__head">
+    <p class="mono listing__kicker">
+      {%- if search.performed -%}
+        {{ 'search.results_count' | t: count: search.results_count, terms: search.terms }}
+      {%- else -%}
+        {{ 'search.title' | t }}
+      {%- endif -%}
+    </p>
+    <h1 class="listing__title display">{{ 'search.title' | t | downcase }}.</h1>
+    <form class="searchbar glass3d" action="{{ routes.search_url }}" method="get" role="search">
+      <input type="hidden" name="options[prefix]" value="last">
+      <input
+        class="searchbar__input"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="{{ 'search.placeholder' | t }}"
+        aria-label="{{ 'search.placeholder' | t }}"
+        autocomplete="off"
+      >
+      <button type="submit" class="searchbar__btn" aria-label="{{ 'search.submit' | t }}">{% render 'icon', name: 'search' %}</button>
+    </form>
+  </header>
+
+  {%- if search.performed -%}
+    {%- paginate search.results by 24 -%}
+      {%- if search.results_count == 0 -%}
+        <div class="empty">
+          <p class="empty__title display">{{ 'search.no_results' | t: terms: search.terms }}</p>
+        </div>
+      {%- else -%}
+        <ul class="grid grid--4" role="list">
+          {%- for item in search.results -%}
+            <li>
+              {%- if item.object_type == 'product' -%}
+                {% render 'product-card', product: item, index: forloop.index0 %}
+              {%- else -%}
+                <a class="result-card" href="{{ item.url }}">
+                  <span class="mono result-card__type">{{ item.object_type }}</span>
+                  <span class="result-card__title">{{ item.title | escape }}</span>
+                  <span class="result-card__text">{{ item.content | strip_html | truncatewords: 18 }}</span>
+                </a>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {% render 'pagination', paginate: paginate %}
+    {%- endpaginate -%}
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Search results",
+  "class": "section-main-search",
+  "settings": []
+}
+{% endschema %}

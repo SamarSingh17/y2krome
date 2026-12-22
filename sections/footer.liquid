@@ -1,0 +1,90 @@
+{%- liquid
+  assign s = section.settings
+  assign menu_1 = linklists[s.menu_1]
+  assign menu_2 = linklists[s.menu_2]
+-%}
+<footer class="site-footer">
+  <div class="site-footer__top page-width">
+    <p class="site-footer__headline">{{ s.headline | escape }}</p>
+    {%- form 'customer', class: 'signup', id: 'FooterSignup' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      {%- if form.posted_successfully? -%}
+        <p class="signup__done mono" role="status">{{ 'newsletter.success' | t }}</p>
+      {%- else -%}
+        <label class="visually-hidden" for="FooterSignupEmail">{{ 'newsletter.label' | t }}</label>
+        <div class="signup__row glass3d">
+          <input
+            id="FooterSignupEmail"
+            class="signup__input mono"
+            type="email"
+            name="contact[email]"
+            autocomplete="email"
+            placeholder="{{ 'newsletter.placeholder' | t }}"
+            required
+          >
+          <button type="submit" class="signup__btn mono">{{ 'newsletter.submit' | t }}</button>
+        </div>
+        {%- if form.errors -%}
+          <p class="form-error mono">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+
+  <div class="site-footer__main page-width">
+    <div class="site-footer__about mono">
+      {{ s.about }}
+      <ul class="social" role="list">
+        {%- if settings.social_instagram != blank -%}<li><a class="icon-btn glass3d" href="{{ settings.social_instagram }}" aria-label="Instagram">{% render 'icon', name: 'instagram' %}</a></li>{%- endif -%}
+        {%- if settings.social_youtube != blank -%}<li><a class="icon-btn glass3d" href="{{ settings.social_youtube }}" aria-label="YouTube">{% render 'icon', name: 'youtube' %}</a></li>{%- endif -%}
+        {%- if settings.social_x != blank -%}<li><a class="icon-btn glass3d" href="{{ settings.social_x }}" aria-label="X">{% render 'icon', name: 'x' %}</a></li>{%- endif -%}
+        {%- if settings.social_facebook != blank -%}<li><a class="icon-btn glass3d" href="{{ settings.social_facebook }}" aria-label="Facebook">{% render 'icon', name: 'facebook' %}</a></li>{%- endif -%}
+        {%- if settings.social_whatsapp != blank -%}<li><a class="icon-btn glass3d" href="{{ settings.social_whatsapp }}" aria-label="WhatsApp">{% render 'icon', name: 'whatsapp' %}</a></li>{%- endif -%}
+      </ul>
+    </div>
+    {%- for menu in (1..2) -%}
+      {%- if menu == 1 -%}{%- assign list = menu_1 -%}{%- else -%}{%- assign list = menu_2 -%}{%- endif -%}
+      {%- if list.links.size > 0 -%}
+        <nav class="site-footer__col mono" aria-label="{{ list.title | escape }}">
+          <p class="site-footer__heading">{{ list.title | escape }}</p>
+          <ul role="list">
+            {%- for link in list.links -%}
+              <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  <div class="site-footer__word" aria-hidden="true">
+    {% render 'wordmark', cls: 'site-footer__wordmark', sizes: '100vw' %}
+  </div>
+
+  <div class="site-footer__base page-width mono">
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}{% if s.base_text != blank %} &middot; {{ s.base_text }}{% endif %}</p>
+    {%- if s.show_payment -%}
+      <ul class="payments" role="list">
+        {%- for type in shop.enabled_payment_types -%}
+          <li>{{ type | payment_type_svg_tag: class: 'payments__icon' }}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section-footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "text", "id": "headline", "label": "Newsletter headline", "default": "Get dipped first." },
+    { "type": "richtext", "id": "about", "label": "About text", "default": "<p>Y2Krome sells one aesthetic only: liquid chrome.</p>" },
+    { "type": "link_list", "id": "menu_1", "label": "First menu", "default": "main-menu" },
+    { "type": "link_list", "id": "menu_2", "label": "Second menu", "default": "footer" },
+    { "type": "text", "id": "base_text", "label": "Bottom line", "default": "Dipped in chrome" },
+    { "type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true }
+  ]
+}
+{% endschema %}

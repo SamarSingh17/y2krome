@@ -1,0 +1,35 @@
+{%- comment -%}
+  Turns the theme colours into CSS custom properties. Derived shades are
+  computed here so the stylesheet never needs color-mix().
+{%- endcomment -%}
+{%- liquid
+  assign bg = settings.color_bg
+  assign text = settings.color_text
+  assign purple = settings.color_purple
+  assign lilac = settings.color_lilac
+-%}
+<style>
+  :root {
+    --bg: {{ bg }};
+    --bg-2: {{ bg | color_lighten: 4 }};
+    --bg-3: {{ bg | color_lighten: 9 }};
+    --text: {{ text }};
+    --muted: {{ text | color_darken: 38 }};
+    --purple: {{ purple }};
+    --purple-deep: {{ purple | color_darken: 38 }};
+    --lilac: {{ lilac }};
+    --lilac-ink: {{ lilac | color_darken: 62 }};
+    --bg-rgb: {{ bg.red }}, {{ bg.green }}, {{ bg.blue }};
+    --text-rgb: {{ text.red }}, {{ text.green }}, {{ text.blue }};
+    --purple-rgb: {{ purple.red }}, {{ purple.green }}, {{ purple.blue }};
+    --lilac-rgb: {{ lilac.red }}, {{ lilac.green }}, {{ lilac.blue }};
+
+    --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --font-tall: 'Six Caps', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+
+    --page-width: 1440px;
+    --gutter: clamp(16px, 3.4vw, 48px);
+    --header-h: 76px;
+    --logo-width: {{ settings.logo_width }}px;
+  }
+</style>

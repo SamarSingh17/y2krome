@@ -1,0 +1,57 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "tint": true,
+        "show_star": true,
+        "height": 90,
+        "label_left": "Dipped in chrome",
+        "label_right": "Vol. 01 \u2014 2026",
+        "show_brand_chip": true,
+        "menu": "main-menu"
+      }
+    },
+    "best": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Bestseller Now",
+        "collection": "",
+        "limit": 4,
+        "link_label": "BUY NOW",
+        "link": ""
+      }
+    },
+    "mosaic": {
+      "type": "media-mosaic",
+      "settings": {}
+    },
+    "marquee": {
+      "type": "marquee",
+      "settings": {
+        "text": "Dipped in chrome | Y2K forever | Liquid metal | Mirror finish",
+        "style": "chrome",
+        "speed": 40
+      }
+    },
+    "manifesto": {
+      "type": "manifesto",
+      "settings": {
+        "top_left": "Y2KROME\nDipped in chrome",
+        "top_right": "Vol. 01\nThe chrome edit",
+        "number": "#01",
+        "text_1": "<p>Everything we stock shares one finish: liquid chrome. If it doesn't shine, it doesn't ship.</p>",
+        "text_2": "<p>Y2K silhouettes, mirror surfaces and a little purple glow. Dipped, polished, delivered.</p>",
+        "word": "Chrome",
+        "show_star": true
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "best",
+    "mosaic",
+    "marquee",
+    "manifesto"
+  ]
+}

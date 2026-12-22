@@ -1,0 +1,36 @@
+{%- comment -%}
+  Shared SVG paint servers and filters for the liquid-chrome look.
+  Rendered once near the top of <body>; every inline SVG on the page can use them.
+  - y2k-chrome-fine: bends the chrome gradient around thin shapes (displacement by
+    their own height map) and adds a specular highlight. Used by the chrome star.
+  The wordmark itself is a pre-rendered image (snippets/wordmark.liquid).
+  Chrome art rule: tubes, spikes and small spheres only. Lighting filters band on
+  large flat fills.
+{%- endcomment -%}
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="y2k-chrome-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".22" stop-color="#dcd8e8"/>
+      <stop offset=".40" stop-color="#7d7396"/>
+      <stop offset=".47" stop-color="#16121f"/>
+      <stop offset=".55" stop-color="#3b2f5a"/>
+      <stop offset=".70" stop-color="#e9e5f3"/>
+      <stop offset=".86" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9a8cc4"/>
+    </linearGradient>
+
+    <filter id="y2k-chrome-fine" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="height"/>
+      <feColorMatrix in="height" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1" result="heightRGB"/>
+      <feDisplacementMap in="SourceGraphic" in2="heightRGB" scale="34" xChannelSelector="R" yChannelSelector="G" result="env"/>
+      <feFlood flood-color="#120c20" result="ink"/>
+      <feComposite in="env" in2="ink" operator="over" result="envInk"/>
+      <feSpecularLighting in="height" surfaceScale="5" specularConstant="1.25" specularExponent="34" lighting-color="#ffffff" result="spec">
+        <feDistantLight azimuth="225" elevation="50"/>
+      </feSpecularLighting>
+      <feComposite in="envInk" in2="spec" operator="arithmetic" k2="1" k3="1" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+  </defs>
+</svg>

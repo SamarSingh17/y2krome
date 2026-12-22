@@ -1,0 +1,53 @@
+{%- liquid
+  assign s = section.settings
+  assign coll = s.collection
+  assign has_products = false
+  if coll != blank and coll.products.size > 0
+    assign has_products = true
+  endif
+  assign buy_url = s.link | default: coll.url | default: routes.all_products_collection_url
+-%}
+<section class="best page-width">
+  {%- if s.title != blank -%}
+    <h2 class="best__title">{{ s.title | escape }}</h2>
+  {%- endif -%}
+
+  <ul class="best__grid" role="list">
+    {%- if has_products -%}
+      {%- for product in coll.products limit: s.limit -%}
+        <li class="best__item">
+          {% render 'product-card', product: product, sizes: '(min-width: 750px) 30vw, 50vw' %}
+        </li>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..s.limit) -%}
+        <li class="best__item">{% render 'product-card', placeholder: true %}</li>
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if s.link_label != blank -%}
+      <li class="best__buy-cell">
+        <a class="best__buy" href="{{ buy_url }}">{{ s.link_label | escape }}{% render 'icon', name: 'arrow' %}</a>
+      </li>
+    {%- endif -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "Bestsellers",
+  "class": "section-best",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Bestseller Now" },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Until you pick one, the grid shows empty product slots."
+    },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 4, "max": 12, "step": 4, "default": 4 },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "BUY NOW" },
+    { "type": "url", "id": "link", "label": "Link", "info": "Defaults to the chosen collection." }
+  ],
+  "presets": [{ "name": "Bestsellers" }]
+}
+{% endschema %}

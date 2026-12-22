@@ -1,0 +1,20 @@
+{%- comment -%}
+  The y2Krome wordmark: liquid-chrome bubble lettering supplied by the brand,
+  cut out to a transparent WebP at three widths.
+  Usage: {% render 'wordmark', cls: 'hero__word', sizes: '100vw', eager: true %}
+{%- endcomment -%}
+{%- liquid
+  assign img_sizes = sizes | default: '100vw'
+  assign label = label | default: shop.name
+-%}
+<img
+  class="wordmark {{ cls }}"
+  src="{{ 'y2krome-logo-1462.webp' | asset_url }}"
+  srcset="{{ 'y2krome-logo-900.webp' | asset_url }} 900w, {{ 'y2krome-logo-1462.webp' | asset_url }} 1462w, {{ 'y2krome-logo-2924.webp' | asset_url }} 2924w"
+  sizes="{{ img_sizes }}"
+  width="2924"
+  height="1180"
+  alt="{{ label | escape }}"
+  {% if eager %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+  decoding="async"
+>

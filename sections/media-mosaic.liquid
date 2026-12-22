@@ -1,0 +1,87 @@
+{%- liquid
+  assign s = section.settings
+  assign has_video = false
+  if s.video != blank or s.video_url != blank
+    assign has_video = true
+  endif
+  assign poster = s.image_main
+  if poster == blank and s.video != blank
+    assign poster = s.video.preview_image
+  endif
+-%}
+<section class="mosaic page-width">
+  {%- for n in (1..2) -%}
+    {%- if n == 1 -%}
+      {%- assign img = s.image_1 -%}{%- assign url = s.link_1 -%}
+    {%- else -%}
+      {%- assign img = s.image_2 -%}{%- assign url = s.link_2 -%}
+    {%- endif -%}
+    {%- capture tile_inner -%}
+      {%- if img != blank -%}
+        {{ img | image_url: width: 900 | image_tag: loading: 'lazy', widths: '300, 500, 700, 900', sizes: '(min-width: 750px) 24vw, 50vw', alt: img.alt }}
+      {%- else -%}
+        <span class="mosaic__empty mono" aria-hidden="true">0{{ n }}</span>
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- if url != blank -%}
+      <a class="mosaic__tile mosaic__tile--{{ n }}" href="{{ url }}">{{ tile_inner }}</a>
+    {%- else -%}
+      <div class="mosaic__tile mosaic__tile--{{ n }}">{{ tile_inner }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+
+  <div class="mosaic__tile mosaic__tile--main" data-mosaic-video>
+    {%- if poster != blank -%}
+      {{ poster | image_url: width: 1800 | image_tag: class: 'mosaic__poster', loading: 'lazy', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 750px) 68vw, 100vw', alt: poster.alt }}
+    {%- else -%}
+      <span class="mosaic__empty mono" aria-hidden="true">03</span>
+    {%- endif -%}
+
+    {%- if has_video -%}
+      <button type="button" class="mosaic__play glass3d" data-mosaic-play aria-label="{{ 'general.play_video' | t }}">
+        <span>{% render 'icon', name: 'play' %}</span>
+      </button>
+      <template data-mosaic-template>
+        {%- if s.video != blank -%}
+          {{ s.video | video_tag: autoplay: true, playsinline: true, controls: true, loop: true, image_size: '1800x', class: 'mosaic__video' }}
+        {%- elsif s.video_url.type == 'youtube' -%}
+          <iframe class="mosaic__video" src="https://www.youtube.com/embed/{{ s.video_url.id }}?autoplay=1&rel=0&playsinline=1" title="{{ 'general.play_video' | t }}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        {%- elsif s.video_url.type == 'vimeo' -%}
+          <iframe class="mosaic__video" src="https://player.vimeo.com/video/{{ s.video_url.id }}?autoplay=1" title="{{ 'general.play_video' | t }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        {%- endif -%}
+      </template>
+    {%- elsif s.link_main != blank -%}
+      <a class="mosaic__cover-link" href="{{ s.link_main }}"><span class="visually-hidden">{{ s.caption | default: shop.name }}</span></a>
+    {%- endif -%}
+
+    {%- if s.caption != blank -%}
+      <p class="mosaic__caption mono">{{ s.caption }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Editorial mosaic",
+  "class": "section-mosaic",
+  "settings": [
+    { "type": "paragraph", "content": "Two small tiles on the left, one large image or video on the right." },
+    { "type": "image_picker", "id": "image_1", "label": "Small tile 1" },
+    { "type": "url", "id": "link_1", "label": "Small tile 1 link" },
+    { "type": "image_picker", "id": "image_2", "label": "Small tile 2" },
+    { "type": "url", "id": "link_2", "label": "Small tile 2 link" },
+    { "type": "header", "content": "Large tile" },
+    { "type": "image_picker", "id": "image_main", "label": "Image / video cover" },
+    { "type": "video", "id": "video", "label": "Video (uploaded to Shopify)" },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "Or a YouTube / Vimeo link",
+      "accept": ["youtube", "vimeo"]
+    },
+    { "type": "url", "id": "link_main", "label": "Link (when there is no video)" },
+    { "type": "text", "id": "caption", "label": "Caption" }
+  ],
+  "presets": [{ "name": "Editorial mosaic" }]
+}
+{% endschema %}

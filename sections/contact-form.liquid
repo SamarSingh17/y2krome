@@ -1,0 +1,37 @@
+<section class="contact page-width">
+  {%- form 'contact', class: 'contact__form', id: 'ContactForm' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="form-success mono" role="status">{% render 'icon', name: 'sparkle' %} {{ 'contact.success' | t }}</p>
+    {%- elsif form.errors -%}
+      <div class="form-error mono" role="alert">{{ form.errors | default_errors }}</div>
+    {%- endif -%}
+    <div class="contact__row">
+      <label class="field">
+        <span class="mono">{{ 'contact.name' | t }}</span>
+        <input type="text" name="contact[name]" autocomplete="name" value="{{ form.name }}">
+      </label>
+      <label class="field">
+        <span class="mono">{{ 'contact.email' | t }} *</span>
+        <input type="email" name="contact[email]" autocomplete="email" value="{{ form.email }}" required>
+      </label>
+    </div>
+    <label class="field">
+      <span class="mono">{{ 'contact.phone' | t }}</span>
+      <input type="tel" name="contact[phone]" autocomplete="tel" value="{{ form.phone }}">
+    </label>
+    <label class="field">
+      <span class="mono">{{ 'contact.message' | t }}</span>
+      <textarea name="contact[body]" rows="6">{{ form.body }}</textarea>
+    </label>
+    <button type="submit" class="btn-glass glass3d"><span>{{ 'contact.send' | t }}</span> {% render 'icon', name: 'arrow' %}</button>
+  {%- endform -%}
+</section>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "class": "section-contact",
+  "settings": [],
+  "presets": [{ "name": "Contact form" }]
+}
+{% endschema %}

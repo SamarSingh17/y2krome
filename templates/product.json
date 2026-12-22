@@ -1,0 +1,43 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": { "type": "title", "settings": { "show_vendor": false } },
+        "price": { "type": "price", "settings": {} },
+        "variants": { "type": "variant_picker", "settings": {} },
+        "buy": { "type": "buy_buttons", "settings": { "show_quantity": true, "show_dynamic_checkout": true } },
+        "description": { "type": "description", "settings": {} },
+        "shipping": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Shipping & returns",
+            "content": "<p>Add your shipping and returns policy here, or pick a page below.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": ["title", "price", "variants", "buy", "description", "shipping"],
+      "settings": {}
+    },
+    "marquee": {
+      "type": "marquee",
+      "settings": {
+        "text": "Dipped in chrome | Y2K forever | Liquid metal | Mirror finish",
+        "style": "lilac",
+        "speed": 40
+      }
+    },
+    "related": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "More chrome",
+        "collection": "",
+        "limit": 4,
+        "link_label": "SHOP ALL",
+        "link": ""
+      }
+    }
+  },
+  "order": ["main", "marquee", "related"]
+}

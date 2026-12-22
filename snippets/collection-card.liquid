@@ -1,0 +1,19 @@
+{%- comment -%}
+  Usage: {% render 'collection-card', collection: collection, index: 0 %}
+  With no collection it renders an empty tile (no invented titles).
+{%- endcomment -%}
+{%- liquid
+  assign cover = collection.featured_image | default: collection.products.first.featured_media
+-%}
+<a class="coll-card{% if collection == blank %} coll-card--empty{% endif %}" href="{{ collection.url | default: '#' }}"{% if collection == blank %} tabindex="-1" aria-hidden="true"{% endif %}>
+  <div class="coll-card__media">
+    {%- if cover -%}
+      {{ cover | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 750px) 33vw, 100vw' }}
+    {%- else -%}
+      <span class="card__ghost" aria-hidden="true"></span>
+    {%- endif -%}
+  </div>
+  {%- if collection != blank -%}
+    <span class="coll-card__pill glass3d mono"><span>{{ collection.title | escape }}</span> {% render 'icon', name: 'arrow' %}</span>
+  {%- endif -%}
+</a>

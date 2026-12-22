@@ -1,0 +1,21 @@
+<section class="listing page-width">
+  <header class="listing__head">
+    <p class="mono listing__kicker">{{ shop.name | downcase }} / index</p>
+    <h1 class="listing__title display">{{ section.settings.title }}</h1>
+  </header>
+  <ul class="grid grid--3 grid--stack" role="list">
+    {%- for collection in collections -%}
+      {%- unless collection.handle == 'frontpage' -%}
+        <li>{% render 'collection-card', collection: collection, index: forloop.index0 %}</li>
+      {%- endunless -%}
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "class": "section-main-list-collections",
+  "settings": [{ "type": "text", "id": "title", "label": "Heading", "default": "all collections." }]
+}
+{% endschema %}

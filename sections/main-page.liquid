@@ -1,0 +1,15 @@
+<section class="prose page-width">
+  <header class="listing__head">
+    <p class="mono listing__kicker">{{ shop.name | downcase }} / {{ page.handle }}</p>
+    <h1 class="listing__title display">{{ page.title | downcase }}</h1>
+  </header>
+  <div class="prose__body rte">{{ page.content }}</div>
+</section>
+
+{% schema %}
+{
+  "name": "Page",
+  "class": "section-main-page",
+  "settings": []
+}
+{% endschema %}

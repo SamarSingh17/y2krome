@@ -1,0 +1,56 @@
+{%- comment -%}
+  Lucír-style card: bare image tile, heart in the corner, NAME left / price right.
+  Usage: {% render 'product-card', product: product, index: forloop.index0, sizes: '25vw' %}
+  Empty slot (no product yet): {% render 'product-card', placeholder: true, index: 0 %}
+  An empty slot shows a blank chrome-edged tile and blank label lines, never a fake product.
+{%- endcomment -%}
+{%- liquid
+  assign image_sizes = sizes | default: '(min-width: 990px) 25vw, 50vw'
+-%}
+<article class="card{% if placeholder %} card--empty{% endif %}{% unless placeholder or product.available %} card--soldout{% endunless %}">
+  <div class="card__media">
+    {%- if placeholder -%}
+      <span class="card__ghost" aria-hidden="true"></span>
+    {%- else -%}
+      <a class="card__img-link" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+        {%- if product.featured_media -%}
+          {{
+            product.featured_media
+            | image_url: width: 1100
+            | image_tag: loading: 'lazy', widths: '300, 450, 600, 800, 1100', sizes: image_sizes, alt: product.featured_media.alt
+          }}
+        {%- else -%}
+          <span class="card__ghost"></span>
+        {%- endif -%}
+      </a>
+      {%- if product.available and product.compare_at_price > product.price -%}
+        <span class="card__flag mono">{{ 'products.sale' | t }}</span>
+      {%- endif -%}
+      {%- unless product.available -%}
+        <span class="card__flag mono">{{ 'products.sold_out' | t }}</span>
+      {%- endunless -%}
+      {%- if settings.show_wishlist -%}
+        <button
+          type="button"
+          class="card__heart"
+          data-wish="{{ product.handle }}"
+          aria-pressed="false"
+          aria-label="{{ 'products.save_item' | t: title: product.title | escape }}"
+        >
+          {% render 'icon', name: 'heart' %}
+        </button>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  <div class="card__label mono">
+    {%- if placeholder -%}
+      <span class="card__line card__line--name" aria-hidden="true"></span>
+      <span class="card__line card__line--price" aria-hidden="true"></span>
+      <span class="visually-hidden">{{ 'products.empty_slot' | t }}</span>
+    {%- else -%}
+      <h3 class="card__title"><a class="card__link" href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+      {% render 'price', product: product %}
+    {%- endif -%}
+  </div>
+</article>

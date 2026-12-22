@@ -1,0 +1,45 @@
+{%- liquid
+  assign words = section.settings.text | split: '|'
+-%}
+<section class="marquee marquee--{{ section.settings.style }}" style="--speed: {{ section.settings.speed }}s">
+  <div class="marquee__track">
+    {%- for copy in (1..2) -%}
+      <div class="marquee__group"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+        {%- for repeat in (1..2) -%}
+          {%- for word in words -%}
+            <span class="marquee__word{% cycle '', ' marquee__word--outline' %}">{{ word | strip }}</span>
+            <span class="marquee__sep" aria-hidden="true">{% render 'icon', name: 'sparkle' %}</span>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Marquee",
+  "class": "section-marquee",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Words",
+      "info": "Separate phrases with |",
+      "default": "Dipped in chrome | Y2K forever | Liquid metal | Mirror finish"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "chrome", "label": "Chrome on black" },
+        { "value": "lilac", "label": "Black on lilac" }
+      ],
+      "default": "chrome"
+    },
+    { "type": "range", "id": "speed", "label": "Loop duration", "min": 10, "max": 80, "step": 5, "unit": "s", "default": 40 }
+  ],
+  "presets": [{ "name": "Marquee" }]
+}
+{% endschema %}

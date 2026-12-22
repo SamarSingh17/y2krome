@@ -1,0 +1,30 @@
+{
+  "current": {
+    "color_bg": "#07060A",
+    "color_text": "#ECEAF2",
+    "color_purple": "#9D7BFF",
+    "color_lilac": "#B9A4FF",
+    "grain": true,
+    "animations": true,
+    "logo_width": 130,
+    "show_wishlist": true,
+    "cart_type": "toast",
+    "show_cart_note": false,
+    "cart_reassurance": ""
+  },
+  "presets": {
+    "Default": {
+      "color_bg": "#07060A",
+      "color_text": "#ECEAF2",
+      "color_purple": "#9D7BFF",
+      "color_lilac": "#B9A4FF",
+      "grain": true,
+      "animations": true,
+      "logo_width": 130,
+      "show_wishlist": true,
+      "cart_type": "toast",
+      "show_cart_note": false,
+      "cart_reassurance": ""
+    }
+  }
+}

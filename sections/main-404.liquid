@@ -1,0 +1,18 @@
+<section class="notfound page-width">
+  <p class="mono notfound__code">ERROR 404 · {{ 'now' | date: '%Y-%m-%d %H:%M' }}</p>
+  <p class="notfound__big outline-type" data-text="404" aria-hidden="true">404</p>
+  <h1 class="notfound__title display">{{ 'templates.404.title' | t | downcase }}.</h1>
+  <p class="mono">{{ 'templates.404.subtext' | t }}</p>
+  <div class="notfound__ctas">
+    <a class="btn-glass glass3d" href="{{ routes.all_products_collection_url }}"><span>{{ 'cart.continue' | t }}</span> {% render 'icon', name: 'arrow' %}</a>
+    <a class="btn-glass glass3d" href="{{ routes.root_url }}"><span>{{ 'general.back_home' | t }}</span></a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "404",
+  "class": "section-404",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,164 @@
+{%- liquid
+  assign s = section.settings
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign active_count = 0
+  for filter in collection.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+-%}
+<section class="listing page-width">
+  <header class="listing__head">
+    <p class="mono listing__kicker">{{ 'collections.products_count' | t: count: collection.products_count }}</p>
+    <h1 class="listing__title display">{{ collection.title | downcase }}</h1>
+    {%- if collection.description != blank and s.show_description -%}
+      <div class="listing__desc rte">{{ collection.description }}</div>
+    {%- endif -%}
+  </header>
+
+  {%- paginate collection.products by s.per_page -%}
+    <form class="filters" data-filter-form action="{{ collection.url }}" method="get">
+      <div class="filters__bar">
+        {%- if s.enable_filtering -%}
+          {%- for filter in collection.filters -%}
+            <details class="filter" data-filter>
+              <summary class="filter__summary mono">
+                {{ filter.label }}
+                {%- if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %}
+                {% render 'icon', name: 'chevron' %}
+              </summary>
+              <div class="filter__panel">
+                {%- case filter.type -%}
+                  {%- when 'price_range' -%}
+                    <div class="filter__price">
+                      <label class="mono">
+                        {{ 'collections.price_from' | t }}
+                        <input
+                          type="number"
+                          name="{{ filter.min_value.param_name }}"
+                          value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | remove: ',' }}{% endif %}"
+                          placeholder="0"
+                          min="0"
+                        >
+                      </label>
+                      <label class="mono">
+                        {{ 'collections.price_to' | t }}
+                        <input
+                          type="number"
+                          name="{{ filter.max_value.param_name }}"
+                          value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | remove: ',' }}{% endif %}"
+                          placeholder="{{ filter.range_max | money_without_currency | remove: ',' }}"
+                          min="0"
+                        >
+                      </label>
+                      <button type="submit" class="btn-glass btn-glass--sm glass3d"><span>{{ 'collections.apply' | t }}</span></button>
+                    </div>
+                  {%- else -%}
+                    <ul class="filter__list" role="list">
+                      {%- for value in filter.values -%}
+                        <li>
+                          <label class="check{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                            <input
+                              type="checkbox"
+                              name="{{ value.param_name }}"
+                              value="{{ value.value }}"
+                              {% if value.active %}checked{% endif %}
+                              {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                              data-auto-submit
+                            >
+                            <span>{{ value.label }}</span>
+                            <span class="mono check__count">{{ value.count }}</span>
+                          </label>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                {%- endcase -%}
+              </div>
+            </details>
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if s.enable_sorting -%}
+          <label class="sort mono">
+            <span>{{ 'collections.sort_by' | t }}</span>
+            <select name="sort_by" data-auto-submit>
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name }}</option>
+              {%- endfor -%}
+            </select>
+            {% render 'icon', name: 'chevron' %}
+          </label>
+        {%- endif -%}
+      </div>
+
+      {%- if active_count > 0 -%}
+        <div class="chips">
+          {%- for filter in collection.filters -%}
+            {%- for value in filter.active_values -%}
+              <a class="chip mono" href="{{ value.url_to_remove }}" aria-label="{{ 'collections.remove_filter' | t: filter: value.label }}">
+                {{ value.label }} {% render 'icon', name: 'close' %}
+              </a>
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                <a class="chip mono" href="{{ filter.url_to_remove }}">
+                  {{ filter.min_value.value | default: 0 | money_without_trailing_zeros }}–{{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros }}
+                  {% render 'icon', name: 'close' %}
+                </a>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+          <a class="chip chip--clear mono" href="{{ collection.url }}?sort_by={{ sort_by }}">{{ 'collections.clear_all' | t }}</a>
+        </div>
+      {%- endif -%}
+      <noscript><button type="submit" class="btn-glass btn-glass--sm glass3d"><span>{{ 'collections.apply' | t }}</span></button></noscript>
+    </form>
+
+    {%- if collection.products.size > 0 -%}
+      <ul class="grid grid--{{ s.columns }}" role="list">
+        {%- for product in collection.products -%}
+          {%- assign card_index = paginate.current_offset | plus: forloop.index0 -%}
+          <li>{% render 'product-card', product: product, index: card_index %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <div class="empty">
+        <p class="empty__title display">
+          {%- if active_count > 0 -%}{{ 'collections.empty_filtered' | t }}{%- else -%}{{ 'collections.empty' | t }}{%- endif -%}
+        </p>
+        {%- if active_count > 0 -%}
+          <a class="btn-glass glass3d" href="{{ collection.url }}"><span>{{ 'collections.clear_all' | t }}</span></a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {% render 'pagination', paginate: paginate %}
+  {%- endpaginate -%}
+</section>
+
+{% schema %}
+{
+  "name": "Collection grid",
+  "class": "section-main-collection",
+  "settings": [
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 16 },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "options": [
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "4"
+    },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "checkbox", "id": "enable_filtering", "label": "Enable filtering", "default": true },
+    { "type": "checkbox", "id": "enable_sorting", "label": "Enable sorting", "default": true }
+  ]
+}
+{% endschema %}

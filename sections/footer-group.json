@@ -1,0 +1,18 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "headline": "Get dipped first.",
+        "about": "<p>Y2Krome sells one aesthetic only: liquid chrome.</p>",
+        "menu_1": "main-menu",
+        "menu_2": "footer",
+        "base_text": "Dipped in chrome",
+        "show_payment": true
+      }
+    }
+  },
+  "order": ["footer"]
+}

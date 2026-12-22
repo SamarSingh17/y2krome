@@ -1,0 +1,49 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ shop.name }} &ndash; Gift card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    >
+    {%- render 'theme-styles' -%}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+    {{ content_for_header }}
+  </head>
+  <body class="template-gift-card">
+    {%- render 'svg-defs' -%}
+    <main class="giftcard page-width">
+      <p class="mono">{{ shop.name | upcase }} · GIFT CARD</p>
+      <p class="giftcard__amount outline-type" data-text="{{ gift_card.initial_value | money_without_trailing_zeros | strip_html }}">
+        {{- gift_card.initial_value | money_without_trailing_zeros -}}
+      </p>
+      {%- if gift_card.balance != gift_card.initial_value -%}
+        <p class="mono">Balance: {{ gift_card.balance | money }}</p>
+      {%- endif -%}
+      {%- if gift_card.expired or gift_card.enabled == false -%}
+        <p class="form-error mono">This gift card is no longer valid.</p>
+      {%- endif -%}
+      <p class="giftcard__code mono" aria-label="Gift card code">{{ gift_card.code | format_code }}</p>
+      <div class="giftcard__qr" id="QrCode" data-identifier="{{ gift_card.qr_identifier }}"></div>
+      <div class="giftcard__actions">
+        <a class="btn-glass glass3d" href="{{ shop.url }}" target="_blank" rel="noopener"><span>Start shopping</span></a>
+        <button type="button" class="btn-glass glass3d" onclick="window.print();"><span>Print</span></button>
+      </div>
+      {%- if gift_card.pass_url -%}
+        <a href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="Add to Apple Wallet" loading="lazy"></a>
+      {%- endif -%}
+    </main>
+    <script>
+      window.addEventListener('load', function () {
+        var el = document.getElementById('QrCode');
+        if (window.QRCode && el) new QRCode(el, { text: el.dataset.identifier, width: 120, height: 120 });
+      });
+    </script>
+  </body>
+</html>

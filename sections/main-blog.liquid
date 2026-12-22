@@ -1,0 +1,37 @@
+<section class="listing page-width">
+  <header class="listing__head">
+    <p class="mono listing__kicker">{{ shop.name | downcase }} / journal</p>
+    <h1 class="listing__title display">{{ blog.title | downcase }}</h1>
+  </header>
+  {%- paginate blog.articles by 9 -%}
+    <ul class="grid grid--3 grid--stack" role="list">
+      {%- for article in blog.articles -%}
+        <li>
+          <a class="post-card" href="{{ article.url }}">
+            <div class="post-card__media">
+              {%- if article.image -%}
+                {{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 990px) 33vw, 100vw' }}
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+            </div>
+            <p class="mono post-card__date">{{ article.published_at | date: '%Y-%m-%d' }}</p>
+            <h2 class="post-card__title">{{ article.title | escape }}</h2>
+            <p class="post-card__excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 22 }}</p>
+          </a>
+        </li>
+      {%- else -%}
+        <li class="empty"><p class="empty__title display">{{ 'collections.empty' | t }}</p></li>
+      {%- endfor -%}
+    </ul>
+    {% render 'pagination', paginate: paginate %}
+  {%- endpaginate -%}
+</section>
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "class": "section-main-blog",
+  "settings": []
+}
+{% endschema %}

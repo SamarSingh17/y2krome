@@ -1,0 +1,101 @@
+{%- liquid
+  assign menu = linklists[section.settings.menu]
+  assign overlay = false
+  if template.name == 'index' and section.settings.overlay_home
+    assign overlay = true
+  endif
+-%}
+<header class="site-header{% if overlay %} site-header--overlay{% endif %}" data-header>
+  <div class="site-header__inner">
+    <div class="site-header__left">
+      <details class="drawer" data-drawer>
+        <summary class="icon-btn glass3d" aria-label="{{ 'general.menu' | t }}">
+          <span class="drawer__open">{% render 'icon', name: 'menu' %}</span>
+          <span class="drawer__close">{% render 'icon', name: 'close' %}</span>
+        </summary>
+        <div class="drawer__panel">
+          <div class="drawer__glow" aria-hidden="true"></div>
+          <nav class="drawer__nav" aria-label="{{ 'general.menu' | t }}">
+            <ul role="list">
+              {%- for link in menu.links -%}
+                <li>
+                  <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>
+                    <span class="drawer__num mono">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                    <span class="drawer__label">{{ link.title | escape }}</span>
+                  </a>
+                  {%- if link.links.size > 0 -%}
+                    <ul class="drawer__sub mono" role="list">
+                      {%- for child in link.links -%}
+                        <li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+          <div class="drawer__foot">
+            <p class="mono drawer__tag">{{ section.settings.drawer_text }}</p>
+            {% render 'wordmark', cls: 'drawer__word', sizes: '(min-width: 900px) 860px, 92vw' %}
+          </div>
+        </div>
+      </details>
+
+      <a class="site-header__logo" href="{{ routes.root_url }}">
+        {%- if settings.logo != blank -%}
+          {{
+            settings.logo
+            | image_url: width: 520
+            | image_tag: class: 'site-header__logo-img', widths: '260, 520', sizes: '260px', alt: shop.name
+          }}
+        {%- else -%}
+          {% render 'wordmark', cls: 'site-header__word', sizes: '140px', eager: true %}
+        {%- endif -%}
+      </a>
+    </div>
+
+    <form class="searchpill glass3d" action="{{ routes.search_url }}" method="get" role="search">
+      <input type="hidden" name="options[prefix]" value="last">
+      <input
+        class="searchpill__input mono"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="{{ 'general.search' | t }}"
+        aria-label="{{ 'search.placeholder' | t }}"
+        autocomplete="off"
+      >
+      <button type="submit" class="searchpill__btn" aria-label="{{ 'search.submit' | t }}">{% render 'icon', name: 'search' %}</button>
+    </form>
+
+    <div class="site-header__right">
+      <a class="icon-btn icon-btn--search-sm glass3d" href="{{ routes.search_url }}" aria-label="{{ 'general.search' | t }}">{% render 'icon', name: 'search' %}</a>
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="icon-btn glass3d" href="{{ routes.account_url }}" aria-label="{{ 'general.account' | t }}">{% render 'icon', name: 'user' %}</a>
+      {%- endif -%}
+      <a class="icon-btn glass3d" href="{{ routes.cart_url }}" aria-label="{{ 'general.cart' | t }}">
+        {% render 'icon', name: 'bag' %}
+        <span class="cart-count mono" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    {
+      "type": "checkbox",
+      "id": "overlay_home",
+      "label": "Float over the hero on the home page",
+      "info": "The logo stays hidden until visitors scroll past the hero wordmark.",
+      "default": true
+    },
+    { "type": "text", "id": "drawer_text", "label": "Menu tagline", "default": "dipped in chrome." }
+  ]
+}
+{% endschema %}

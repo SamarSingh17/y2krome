@@ -1,0 +1,96 @@
+<section class="cart page-width">
+  <header class="listing__head">
+    <p class="mono listing__kicker">{{ 'cart.items_count' | t: count: cart.item_count }}</p>
+    <h1 class="listing__title display">{{ 'cart.title' | t | downcase }}</h1>
+  </header>
+
+  {%- if cart.item_count > 0 -%}
+    <form class="cart__form" action="{{ routes.cart_url }}" method="post" id="CartForm" data-cart-form novalidate>
+      <div class="cart__grid">
+        <ul class="cart__items" role="list">
+          {%- for item in cart.items -%}
+            <li class="line">
+              <a class="line__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                {%- if item.image -%}
+                  {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '120px' }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </a>
+              <div class="line__info">
+                <h2 class="line__title"><a href="{{ item.url }}">{{ item.product.title | escape }}</a></h2>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="line__variant mono">{{ item.variant.title }}</p>
+                {%- endunless -%}
+                {%- for property in item.properties -%}
+                  {%- assign first_char = property.first | slice: 0 -%}
+                  {%- if property.last != blank and first_char != '_' -%}
+                    <p class="line__variant mono">{{ property.first }}: {{ property.last }}</p>
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- for discount in item.line_level_discount_allocations -%}
+                  <p class="line__discount mono">{{ discount.discount_application.title }} (−{{ discount.amount | money_without_trailing_zeros }})</p>
+                {%- endfor -%}
+                <a class="line__remove mono" href="{{ item.url_to_remove }}">{{ 'cart.remove' | t }}</a>
+              </div>
+              <div class="line__qty">
+                {%- assign qty_id = 'Line-' | append: forloop.index -%}
+                {%- assign qty_label = 'products.quantity' | t -%}
+                {% render 'quantity-input', name: 'updates[]', value: item.quantity, min: 0, id: qty_id, label: qty_label %}
+              </div>
+              <div class="line__total">
+                {%- if item.original_line_price > item.final_line_price -%}
+                  <s class="price__was mono">{{ item.original_line_price | money_without_trailing_zeros }}</s>
+                {%- endif -%}
+                <span class="price__now mono">{{ item.final_line_price | money_without_trailing_zeros }}</span>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        <aside class="summary">
+          <div class="summary__glow" aria-hidden="true"></div>
+          <p class="summary__kicker mono">{{ 'cart.total' | t }}</p>
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <p class="summary__row mono"><span>{{ discount.title }}</span><span>−{{ discount.total_allocated_amount | money_without_trailing_zeros }}</span></p>
+          {%- endfor -%}
+          <p class="summary__total">
+            <span class="summary__label">{{ 'cart.subtotal' | t }}</span>
+            <span class="summary__amount">{{ cart.total_price | money_without_trailing_zeros }}</span>
+          </p>
+          <p class="summary__note mono">{{ 'cart.taxes' | t }}</p>
+          {%- if settings.show_cart_note -%}
+            <label class="summary__note-field">
+              <span class="mono">{{ 'cart.note' | t }}</span>
+              <textarea name="note" rows="3">{{ cart.note }}</textarea>
+            </label>
+          {%- endif -%}
+          <button type="submit" name="checkout" class="btn-glass btn-glass--block glass3d">
+            <span>{{ 'cart.checkout' | t }}</span> {% render 'icon', name: 'arrow' %}
+          </button>
+          <button type="submit" name="update" class="summary__update mono" data-cart-update>{{ 'cart.update' | t }}</button>
+          {%- if settings.cart_reassurance != blank -%}
+            <p class="summary__assure mono">{{ settings.cart_reassurance }}</p>
+          {%- endif -%}
+          {%- if additional_checkout_buttons -%}
+            <div class="summary__extra">{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+        </aside>
+      </div>
+    </form>
+  {%- else -%}
+    <div class="empty">
+      <p class="empty__title display">{{ 'cart.empty' | t }}</p>
+      <p class="mono">{{ 'cart.empty_sub' | t }}</p>
+      <a class="btn-glass glass3d" href="{{ routes.all_products_collection_url }}"><span>{{ 'cart.continue' | t }}</span> {% render 'icon', name: 'arrow' %}</a>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Cart",
+  "class": "section-main-cart",
+  "settings": []
+}
+{% endschema %}

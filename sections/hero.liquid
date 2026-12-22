@@ -1,0 +1,66 @@
+{%- liquid
+  assign s = section.settings
+  assign menu = linklists[s.menu]
+-%}
+<section class="hero{% if s.image == blank %} hero--art{% endif %}" style="--hero-h: {{ s.height }}svh;">
+  <div class="hero__media{% if s.tint %} is-tinted{% endif %}">
+    {%- if s.image != blank -%}
+      {{
+        s.image
+        | image_url: width: 2400
+        | image_tag: class: 'hero__img', widths: '750, 1100, 1500, 1900, 2400', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: s.image.alt
+      }}
+    {%- else -%}
+      <div class="hero__glow" aria-hidden="true"></div>
+      {%- if s.show_star -%}
+        {% render 'chrome-star', cls: 'hero__star' %}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  {%- if s.label_left != blank or s.label_right != blank -%}
+    <div class="hero__labels mono" aria-hidden="true">
+      <span>{{ s.label_left }}</span>
+      <span>{{ s.label_right }}</span>
+    </div>
+  {%- endif -%}
+
+  <h1 class="hero__title">
+    {% render 'wordmark', cls: 'hero__word', sizes: '(min-width: 1540px) 1500px, 100vw', eager: true %}
+  </h1>
+
+  {%- if menu.links.size > 0 or s.show_brand_chip -%}
+    <nav class="pillnav glass3d" aria-label="{{ 'general.quick_links' | t }}">
+      {%- if s.show_brand_chip -%}
+        <a class="pillnav__brand" href="{{ routes.root_url }}">{{ shop.name }}</a>
+      {%- endif -%}
+      {%- for link in menu.links -%}
+        <a class="pillnav__link" href="{{ link.url }}">{{ link.title | escape }}</a>
+      {%- endfor -%}
+    </nav>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Chrome hero",
+  "class": "section-hero",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image",
+      "info": "Leave empty to show the chrome star artwork. Dark, moody photos work best."
+    },
+    { "type": "checkbox", "id": "tint", "label": "Tint the image purple (monochrome)", "default": true },
+    { "type": "checkbox", "id": "show_star", "label": "Show chrome star when there is no image", "default": true },
+    { "type": "range", "id": "height", "label": "Height", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 90 },
+    { "type": "text", "id": "label_left", "label": "Corner label (left)", "default": "Dipped in chrome" },
+    { "type": "text", "id": "label_right", "label": "Corner label (right)", "default": "Vol. 01 — 2026" },
+    { "type": "header", "content": "Pill navigation" },
+    { "type": "checkbox", "id": "show_brand_chip", "label": "Show store name chip", "default": true },
+    { "type": "link_list", "id": "menu", "label": "Links", "default": "main-menu" }
+  ],
+  "presets": [{ "name": "Chrome hero" }]
+}
+{% endschema %}

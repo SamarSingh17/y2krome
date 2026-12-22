@@ -1,0 +1,37 @@
+{%- comment -%}
+  Usage: {% render 'price', product: product, variant: variant, size: 'lg', placeholder: false %}
+  - variant is optional; without it the product's lowest price is shown with "From" when prices vary.
+{%- endcomment -%}
+{%- liquid
+  assign varies = false
+  if placeholder
+    assign price = 149900
+    assign compare = 0
+  elsif variant
+    assign price = variant.price
+    assign compare = variant.compare_at_price | default: 0
+  else
+    assign price = product.price
+    assign compare = product.compare_at_price | default: 0
+    if product.price_varies
+      assign varies = true
+    endif
+  endif
+  assign price_label = price | money_without_trailing_zeros
+-%}
+<div class="price{% if compare > price %} price--sale{% endif %}{% if size %} price--{{ size }}{% endif %}" data-price>
+  {%- if compare > price -%}
+    <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
+    <span class="price__now">{{ price_label }}</span>
+    <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
+    <s class="price__was">{{ compare | money_without_trailing_zeros }}</s>
+    {%- if size == 'lg' -%}
+      {%- assign saving = compare | minus: price | money_without_trailing_zeros -%}
+      <span class="price__save">{{ 'products.save' | t: amount: saving }}</span>
+    {%- endif -%}
+  {%- elsif varies -%}
+    <span class="price__now">{{ 'products.from_price' | t: price: price_label }}</span>
+  {%- else -%}
+    <span class="price__now">{{ price_label }}</span>
+  {%- endif -%}
+</div>

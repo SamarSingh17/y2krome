@@ -1,0 +1,11 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "header",
+      "settings": { "menu": "main-menu", "overlay_home": true, "drawer_text": "dipped in chrome." }
+    }
+  },
+  "order": ["header"]
+}

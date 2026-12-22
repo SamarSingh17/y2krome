@@ -1,0 +1,271 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: section.id
+  assign media_count = product.media.size
+  assign first_type = product.collections.first
+-%}
+<section class="product page-width" data-product-section id="Product-{{ section.id }}">
+  <nav class="crumbs mono" aria-label="Breadcrumb">
+    <a href="{{ routes.root_url }}">{{ shop.name | downcase }}</a>
+    <span aria-hidden="true">/</span>
+    {%- if first_type -%}
+      <a href="{{ first_type.url }}">{{ first_type.title | downcase }}</a>
+      <span aria-hidden="true">/</span>
+    {%- endif -%}
+    <span aria-current="page">{{ product.title | downcase }}</span>
+  </nav>
+
+  <div class="product__grid">
+    <div class="product__gallery">
+      <div class="gallery" data-gallery>
+        <div class="gallery__frame">
+          <span class="gallery__count mono" aria-hidden="true" data-gallery-count>01 / {{ media_count | at_least: 1 | prepend: '0' | slice: -2, 2 }}</span>
+          <ul class="gallery__track" role="list" data-gallery-track tabindex="0" aria-label="{{ product.title | escape }}">
+            {%- for media in product.media -%}
+              <li class="gallery__slide" data-media-id="{{ media.id }}" data-index="{{ forloop.index0 }}">
+                {%- case media.media_type -%}
+                  {%- when 'image' -%}
+                    {%- if forloop.first -%}
+                      {{ media | image_url: width: 1600 | image_tag: widths: '500, 800, 1100, 1400, 1600', sizes: '(min-width: 990px) 55vw, 100vw', loading: 'eager', fetchpriority: 'high' }}
+                    {%- else -%}
+                      {{ media | image_url: width: 1600 | image_tag: widths: '500, 800, 1100, 1400, 1600', sizes: '(min-width: 990px) 55vw, 100vw', loading: 'lazy' }}
+                    {%- endif -%}
+                  {%- when 'video' -%}
+                    {{ media | video_tag: controls: true, playsinline: true, image_size: '1200x' }}
+                  {%- when 'external_video' -%}
+                    {{ media | external_video_tag }}
+                  {%- else -%}
+                    {{ media | media_tag }}
+                {%- endcase -%}
+              </li>
+            {%- else -%}
+              <li class="gallery__slide">{{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}</li>
+            {%- endfor -%}
+          </ul>
+        </div>
+        {%- if media_count > 1 -%}
+          <ul class="gallery__thumbs" role="list">
+            {%- for media in product.media -%}
+              <li>
+                <button
+                  type="button"
+                  class="gallery__thumb{% if forloop.first %} is-active{% endif %}"
+                  data-thumb="{{ forloop.index0 }}"
+                  aria-label="{{ 'products.show_media' | t: index: forloop.index }}"
+                >
+                  {{ media.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', sizes: '80px', widths: '100, 200' }}
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="product__info">
+      <div class="product__info-inner">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when '@app' -%}
+              {% render block %}
+
+            {%- when 'title' -%}
+              <div class="product__titles" {{ block.shopify_attributes }}>
+                {%- if block.settings.show_vendor and product.vendor != blank -%}
+                  <p class="product__vendor mono">{{ product.vendor }}</p>
+                {%- endif -%}
+                <h1 class="product__title display">{{ product.title | escape }}</h1>
+              </div>
+
+            {%- when 'price' -%}
+              <div class="product__price" {{ block.shopify_attributes }}>
+                <div data-price-wrap>{% render 'price', product: product, variant: current_variant, size: 'lg' %}</div>
+                <p class="product__tax mono">
+                  {%- if cart.taxes_included -%}{{ 'products.tax_included' | t }}{%- endif %}
+                  {{ 'products.shipping_policy' | t }}
+                </p>
+              </div>
+
+            {%- when 'variant_picker' -%}
+              {%- unless product.has_only_default_variant -%}
+                <div class="variants" data-variant-picker data-form-id="{{ form_id }}" {{ block.shopify_attributes }}>
+                  {%- for option in product.options_with_values -%}
+                    {%- assign option_index = forloop.index0 -%}
+                    <fieldset class="variants__set">
+                      <legend class="variants__legend mono">
+                        {{ option.name }}: <span data-option-value>{{ option.selected_value }}</span>
+                      </legend>
+                      <div class="variants__pills">
+                        {%- for value in option.values -%}
+                          {%- assign input_id = section.id | append: '-' | append: option_index | append: '-' | append: forloop.index0 -%}
+                          <input
+                            type="radio"
+                            class="variants__radio visually-hidden"
+                            id="{{ input_id }}"
+                            name="{{ section.id }}-{{ option.name | handleize }}"
+                            value="{{ value | escape }}"
+                            data-option-index="{{ option_index }}"
+                            {% if option.selected_value == value %}checked{% endif %}
+                          >
+                          <label class="variants__pill" for="{{ input_id }}">{{ value }}</label>
+                        {%- endfor -%}
+                      </div>
+                    </fieldset>
+                  {%- endfor -%}
+                  <script type="application/json" data-variants-json>{{ product.variants | json }}</script>
+                </div>
+              {%- endunless -%}
+
+            {%- when 'buy_buttons' -%}
+              <div class="buy" {{ block.shopify_attributes }}>
+                {%- form 'product', product, id: form_id, class: 'buy__form', data-product-form: '', novalidate: 'novalidate' -%}
+                  <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+                  <div class="buy__row">
+                    {%- if block.settings.show_quantity -%}
+                      {%- assign qty_id = 'Quantity-' | append: section.id -%}
+                      {%- assign qty_label = 'products.quantity' | t -%}
+                      {% render 'quantity-input', name: 'quantity', value: 1, min: 1, id: qty_id, label: qty_label %}
+                    {%- endif -%}
+                    <button
+                      type="submit"
+                      name="add"
+                      class="btn-dark buy__add"
+                      data-add-button
+                      {% unless current_variant.available %}disabled{% endunless %}
+                    >
+                      <span data-add-label>
+                        {%- if current_variant.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+                      </span>
+                      {% render 'icon', name: 'arrow' %}
+                    </button>
+                  </div>
+                  {%- if block.settings.show_dynamic_checkout -%}
+                    <div class="buy__dynamic">{{ form | payment_button }}</div>
+                  {%- endif -%}
+                  <p class="form-error mono" data-form-error hidden></p>
+                {%- endform -%}
+              </div>
+
+            {%- when 'description' -%}
+              {%- if product.description != blank -%}
+                <div class="product__desc rte" {{ block.shopify_attributes }}>{{ product.description }}</div>
+              {%- endif -%}
+
+            {%- when 'perks' -%}
+              <ul class="perks mono" role="list" {{ block.shopify_attributes }}>
+                {%- assign perk_lines = block.settings.lines | newline_to_br | split: '<br />' -%}
+                {%- for line in perk_lines -%}
+                  {%- assign clean = line | strip -%}
+                  {%- if clean != blank -%}
+                    <li>{% render 'icon', name: 'sparkle' %}<span>{{ clean }}</span></li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+
+            {%- when 'collapsible' -%}
+              <details class="fold" {{ block.shopify_attributes }}{% if block.settings.open %} open{% endif %}>
+                <summary class="fold__summary">
+                  <span>{{ block.settings.heading }}</span>
+                  {% render 'icon', name: 'plus' %}
+                </summary>
+                <div class="fold__body rte">
+                  {{ block.settings.content }}
+                  {%- if block.settings.page != blank -%}{{ block.settings.page.content }}{%- endif -%}
+                </div>
+              </details>
+
+            {%- when 'text' -%}
+              <div class="product__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- liquid
+  assign seo_media = product.featured_media
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ request.origin | append: product.url | json }},
+    {%- if seo_media -%}
+      "image": [{{ seo_media | image_url: width: 1200 | prepend: 'https:' | json }}],
+    {%- endif -%}
+    "description": {{ product.description | strip_html | json }},
+    {%- if product.vendor != blank -%}
+      "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+    {%- endif -%}
+    "offers": [
+      {%- for variant in product.variants -%}
+        {
+          "@type": "Offer",
+          {%- if variant.sku != blank -%}"sku": {{ variant.sku | json }},{%- endif -%}
+          "availability": "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "price": {{ variant.price | divided_by: 100.00 | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "url": {{ request.origin | append: variant.url | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Product",
+  "class": "section-main-product",
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [{ "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false }]
+    },
+    { "type": "price", "name": "Price", "limit": 1 },
+    { "type": "variant_picker", "name": "Variant picker", "limit": 1 },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_quantity", "label": "Show quantity selector", "default": true },
+        { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "default": true }
+      ]
+    },
+    { "type": "description", "name": "Description", "limit": 1 },
+    {
+      "type": "perks",
+      "name": "Perks list",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "lines",
+          "label": "Lines",
+          "info": "One perk per line.",
+          "default": "Dipped in chrome\nSecure Shopify checkout"
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "name": "Collapsible tab",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping & returns" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Add your shipping and returns policy here, or pick a page below.</p>" },
+        { "type": "page", "id": "page", "label": "Content from page" },
+        { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [{ "type": "richtext", "id": "text", "label": "Text", "default": "<p>Text block</p>" }]
+    }
+  ]
+}
+{% endschema %}

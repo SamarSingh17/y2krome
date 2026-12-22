@@ -1,0 +1,40 @@
+<section class="colls page-width">
+  <div class="sec-head">
+    {%- if section.settings.title != blank -%}<h2 class="sec-head__title">{{ section.settings.title | escape }}</h2>{%- endif -%}
+    {%- if section.settings.link_label != blank -%}
+      <a class="sec-head__link mono" href="{{ routes.collections_url }}">{{ section.settings.link_label | escape }} {% render 'icon', name: 'arrow' %}</a>
+    {%- endif -%}
+  </div>
+  <ul class="colls__grid" role="list">
+    {%- for block in section.blocks -%}
+      <li {{ block.shopify_attributes }}>
+        {% render 'collection-card', collection: block.settings.collection, index: forloop.index0 %}
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "Collection list",
+  "class": "section-colls",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Shop the edit" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "All collections" }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [{ "type": "collection", "id": "collection", "label": "Collection" }]
+    }
+  ],
+  "max_blocks": 9,
+  "presets": [
+    {
+      "name": "Collection list",
+      "blocks": [{ "type": "collection" }, { "type": "collection" }, { "type": "collection" }]
+    }
+  ]
+}
+{% endschema %}

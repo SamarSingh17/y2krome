@@ -1,0 +1,93 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Y2Krome",
+    "theme_version": "1.0.0",
+    "theme_author": "Y2Krome",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Dipped in chrome: a black base, chrome highlights and one purple accent."
+      },
+      { "type": "color", "id": "color_bg", "label": "Background", "default": "#07060A" },
+      { "type": "color", "id": "color_text", "label": "Text", "default": "#ECEAF2" },
+      { "type": "color", "id": "color_purple", "label": "Purple accent", "default": "#9D7BFF" },
+      { "type": "color", "id": "color_lilac", "label": "Lilac (poster panels)", "default": "#B9A4FF" }
+    ]
+  },
+  {
+    "name": "Effects",
+    "settings": [
+      { "type": "checkbox", "id": "grain", "label": "Film grain texture", "default": true },
+      {
+        "type": "checkbox",
+        "id": "animations",
+        "label": "Animations (chrome pour-in, marquees)",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Logo",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Without a logo image the header shows the liquid-chrome Y2KROME wordmark."
+      },
+      { "type": "image_picker", "id": "logo", "label": "Logo image" },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 60,
+        "max": 260,
+        "step": 5,
+        "unit": "px",
+        "label": "Logo width",
+        "default": 130
+      },
+      { "type": "image_picker", "id": "favicon", "label": "Favicon" }
+    ]
+  },
+  {
+    "name": "Products",
+    "settings": [
+      { "type": "checkbox", "id": "show_wishlist", "label": "Show heart (save) button on product cards", "default": true }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "After adding to cart",
+        "options": [
+          { "value": "toast", "label": "Stay on page and show a notification" },
+          { "value": "page", "label": "Go to the cart page" }
+        ],
+        "default": "toast"
+      },
+      { "type": "checkbox", "id": "show_cart_note", "label": "Enable order notes", "default": false },
+      {
+        "type": "text",
+        "id": "cart_reassurance",
+        "label": "Message under the checkout button"
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      { "type": "text", "id": "social_instagram", "label": "Instagram", "placeholder": "https://instagram.com/y2krome" },
+      { "type": "text", "id": "social_youtube", "label": "YouTube" },
+      { "type": "text", "id": "social_x", "label": "X (Twitter)" },
+      { "type": "text", "id": "social_facebook", "label": "Facebook" },
+      { "type": "text", "id": "social_whatsapp", "label": "WhatsApp link", "placeholder": "https://wa.me/91XXXXXXXXXX" }
+    ]
+  }
+]

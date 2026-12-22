@@ -1,0 +1,124 @@
+{
+  "general": {
+    "skip_to_content": "Skip to content",
+    "menu": "Menu",
+    "close": "Close",
+    "search": "Search",
+    "cart": "Cart",
+    "account": "Account",
+    "home": "Home",
+    "view_all": "View all",
+    "read_more": "Read more",
+    "back_home": "Back to home",
+    "quick_links": "Quick links",
+    "play_video": "Play video",
+    "pagination": {
+      "previous": "Prev",
+      "next": "Next",
+      "label": "Pagination"
+    }
+  },
+  "products": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "choose_options": "Choose",
+    "quick_add": "Add",
+    "sale": "Sale",
+    "from_price": "From {{ price }}",
+    "regular_price": "Regular price",
+    "sale_price": "Sale price",
+    "save": "Save {{ amount }}",
+    "save_item": "Save {{ title }}",
+    "empty_slot": "Product coming soon",
+    "quantity": "Quantity",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "added": "Added to cart",
+    "view_cart": "View cart",
+    "tax_included": "Inclusive of all taxes.",
+    "shipping_policy": "Shipping calculated at checkout.",
+    "media_count": "{{ index }} / {{ count }}",
+    "show_media": "Show image {{ index }}"
+  },
+  "cart": {
+    "title": "Your cart",
+    "empty": "Nothing dipped yet.",
+    "empty_sub": "Your cart is empty. The chrome is waiting.",
+    "continue": "Continue shopping",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "update": "Update cart",
+    "remove": "Remove",
+    "note": "Order note",
+    "taxes": "Taxes included. Shipping calculated at checkout.",
+    "item": "Item",
+    "quantity": "Qty",
+    "total": "Total",
+    "discount": "Discount",
+    "items_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    }
+  },
+  "collections": {
+    "empty": "No products here yet.",
+    "empty_filtered": "Nothing matches those filters.",
+    "sort_by": "Sort",
+    "filter": "Filter",
+    "apply": "Apply",
+    "clear_all": "Clear all",
+    "remove_filter": "Remove filter {{ filter }}",
+    "price_from": "From",
+    "price_to": "To",
+    "products_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search the chrome…",
+    "submit": "Search",
+    "results_count": {
+      "one": "{{ count }} result for “{{ terms }}”",
+      "other": "{{ count }} results for “{{ terms }}”"
+    },
+    "no_results": "No results for “{{ terms }}”. Try another word."
+  },
+  "newsletter": {
+    "label": "Email address",
+    "placeholder": "your@email.com",
+    "submit": "Subscribe",
+    "notify": "Notify me",
+    "success": "You're on the list. Stay shiny."
+  },
+  "contact": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "message": "Message",
+    "send": "Send message",
+    "success": "Thanks! We'll get back to you soon."
+  },
+  "blogs": {
+    "by_author": "By {{ author }}",
+    "back": "Back to {{ title }}",
+    "comments": {
+      "one": "{{ count }} comment",
+      "other": "{{ count }} comments"
+    }
+  },
+  "templates": {
+    "404": {
+      "title": "Page not found",
+      "subtext": "This page melted. Let's get you back to the chrome."
+    },
+    "password": {
+      "enter": "Enter store",
+      "password": "Password",
+      "owner": "Are you the store owner?",
+      "login": "Log in here"
+    }
+  }
+}
